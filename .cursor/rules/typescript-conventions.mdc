@@ -1,0 +1,13 @@
+---
+globs:
+  - src/**/*.ts
+  - src/**/*.tsx
+---
+
+# TypeScript (src)
+
+- `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax` — mantenha compatível com `tsconfig.json`.
+- **Named exports** preferidos; evite `export default` salvo exigência do ecossistema.
+- **Tipos:** `type` para uniões; `interface` para objetos extensíveis quando fizer sentido.
+- **Naming:** `camelCase` em valores; `PascalCase` em tipos/componentes.
+- **Legacy migrado:** pode haver `unknown` onde a API do jogo não é óbvia; não “polir” além do necessário em arquivos `// LEGACY:`.

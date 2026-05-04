@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+
+# bitburner-raioscript — core
+
+Repositório TypeScript de **scripts Bitburner** (runtime do jogo, não Node). Edite só `src/`; `dist/` é saída do `tsc` + achatamento de `dist/scripts/` para a raiz de `dist/`; `NetscriptDefinitions.d.ts` na raiz é gerado/baixado, não edite “na mão” como fonte de verdade.
+
+**Comandos:** `bun run dev` (build watch + filesync), `bun run validate` (typecheck, lint, check:imports, test).
+
+Arquivos em `src/scripts/` com cabeçalho `// LEGACY:` foram migrados de JS; mudanças devem ser mínimas até refator futuro.

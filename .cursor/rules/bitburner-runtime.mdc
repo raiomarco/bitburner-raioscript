@@ -1,0 +1,23 @@
+---
+alwaysApply: true
+---
+
+# Bitburner — runtime
+
+Leia o detalhamento em [docs/bitburner-runtime-constraints.md](docs/bitburner-runtime-constraints.md).
+
+**Regras duras**
+
+1. **Sem bundling** — transpilação 1:1 `src/` → `dist/` via `tsc`.
+2. **Sem imports de `node_modules`** no código que vai ao jogo — só `lib/...`, `scripts/...`, `@ns`, `react`/`react-dom` como globais do jogo.
+3. **Imports absolutos a partir da raiz de `src/`, sem extensão** — ex.: `import { x } from "lib/listServers"`. Não use `./` nem `../`.
+4. **Target ES2022** alinhado ao V8 do jogo.
+5. **Sem `process`, `Buffer`, `__dirname`, `require`** — `tsconfig` com `types: []`.
+6. **Sem `localStorage` / `sessionStorage` / `fetch` externo** — use `ns`.
+
+**Imports**
+
+- Válido: `import type { NS } from "@ns"`, `import { f } from "lib/foo"`.
+- Inválido: `from "./foo"`, `from "chalk"`, `from "node:fs"`.
+
+**3.0.0:** crackers/nuke retornam boolean; várias APIs lançam em hosts não-hackeáveis; compras em `ns.cloud.*`; enums sem fuzzy match — ver doc e `docs/legacy-migration.md`.

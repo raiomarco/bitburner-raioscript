@@ -1,0 +1,10 @@
+---
+globs:
+  - tests/**/*
+---
+
+# Testes
+
+- Framework: **`bun:test`** apenas (sem Vitest/Jest).
+- Teste **lógica pura** extraída para `lib/`. **Não** mockar `ns`.
+- Arquivos: `*.test.ts` junto aos módulos ou sob `tests/` conforme o projeto.

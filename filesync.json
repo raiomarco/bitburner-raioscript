@@ -1,0 +1,9 @@
+{
+  "scriptsFolder": "./dist",
+  "port": 12525,
+  "quiet": false,
+  "definitionFile": {
+    "update": true,
+    "location": "NetscriptDefinitions.d.ts"
+  }
+}
