@@ -39,7 +39,7 @@ bun run build
 - [`src/types/`](src/types/) — tipos extras do projeto (vazio por enquanto)
 - [`tests/`](tests/) — testes `bun:test`
 - [`docs/`](docs/) — restrições do runtime e notas de migração
-- [`scripts/`](scripts/) — utilitários de repo (`setup:types`, `check-imports`, `sync-dist-layout`)
+- [`scripts/`](scripts/) — utilitários de repo (`setup:types`, `sync-dist-layout`)
 
 Convencões e footguns: [`AGENTS.md`](AGENTS.md), [`docs/bitburner-runtime-constraints.md`](docs/bitburner-runtime-constraints.md), [`docs/legacy-migration.md`](docs/legacy-migration.md).
 
@@ -51,12 +51,11 @@ Convencões e footguns: [`AGENTS.md`](AGENTS.md), [`docs/bitburner-runtime-const
 | `bun run build` | `tsc` + achatamento de `dist/scripts/` → raiz de `dist/` |
 | `bun run sync` | só filesync |
 | `bun run typecheck` | `tsc --noEmit` |
-| `bun run lint` / `fix` | Biome |
-| `bun run check:imports` | valida imports em `src/` (sem `./`, pacotes npm, etc.) |
+| `bun run lint` / `fix` | Biome (inclui lista branca de imports em código do jogo) |
 | `bun run test` | `bun test` (`--pass-with-no-tests` se não houver arquivos de teste) |
 | `bun run setup:types` | baixa tipos do `stable` se o arquivo não existir |
 | `bun run setup:types:force` | força novo download dos tipos |
-| `bun run validate` | typecheck + lint + check:imports + test |
+| `bun run validate` | typecheck + lint + test |
 
 `dev` usa **concurrently** para paralelismo **multiplataforma** (evita `&` no shell).
 

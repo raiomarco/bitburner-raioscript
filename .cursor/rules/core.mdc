@@ -6,6 +6,8 @@ alwaysApply: true
 
 Repositório TypeScript de **scripts Bitburner** (runtime do jogo, não Node). Edite só `src/`; `dist/` é saída do `tsc` + achatamento de `dist/scripts/` para a raiz de `dist/`; `NetscriptDefinitions.d.ts` na raiz é gerado/baixado, não edite “na mão” como fonte de verdade.
 
-**Comandos:** `bun run dev` (build watch + filesync), `bun run validate` (typecheck, lint, check:imports, test).
+**Comandos:** `bun run dev` (build watch + filesync), `bun run validate` (typecheck, lint, test).
+
+Implementação oficial do Bitburner (motor / Netscript): ver `docs/bitburner-upstream-sources.md`; skills `.cursor/skills/bitburner-upstream-sources/` e contexto do repo `.cursor/skills/bitburner-raioscript/`. Para ler o `bitburner-src`, preferir MCP GitHub (detalhe em `AGENTS.md`, secção Ferramentas para agentes).
 
 Arquivos em `src/scripts/` com cabeçalho `// LEGACY:` foram migrados de JS; mudanças devem ser mínimas até refator futuro.

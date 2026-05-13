@@ -40,11 +40,11 @@ Legenda: **B1** = cloud (`ns.cloud.*`), **B2** = crackers/nuke retornam boolean,
 | `deploy.ts` | `flags`, `serverExists`, `ls`, `getHostname`, `getServerMaxRam`, `getServerUsedRam`, `getScriptRam`, `scp`, `exec`, `tprint` | — | Tipagem de flags; guarda se `host`/`script` ausentes após checagem de arity. |
 | `findServer.ts` | `flags`, `scan`, `sleep`, `tprint` | — | `recursiveScan`: `==` trocado por `===` (Biome); loop de rota com índice numérico. `autocomplete`: tipo estrutural `{ servers: string[] }` porque `AutocompleteData` não é exportado pelo `.d.ts` oficial. |
 | `openedServers.ts` | `flags`, `hasRootAccess`, `getServerUsedRam`, `getServerMaxRam`, `getServerMaxMoney`, `getServerRequiredHackingLevel`, `getHackingLevel`, `tprint` | **B3** | Duplicação removida; usa `listServers` filtrado; mantém `.concat(["home"])`. |
-| `purchaseServers.ts` | `args`, `cloud.*`, `serverExists`, `getServerMoneyAvailable`, `exec`, `print`, `sleep`, `tprint` | **B1** já ok no JS | Já estava em `ns.cloud.*`; preservados comentários do original. |
+| `purchaseServers.ts` | `flags`, `cloud.*`, `lib/cloudRamSync` | **B1** | Unificado com `upgradeServers.ts` (compra + upgrade até RAM alvo). |
 | `share.ts` | `flags`, `share` | — | Removido apenas comentário `eslint-disable`. |
 | `startup.ts` | `flags`, `exec`, `sleep` | — | — |
 | `template.ts` | `tprint` | — | — |
-| `upgradeServers.ts` | `args`, `cloud.*`, `getServerMoneyAvailable`, `getServerMaxRam`, `exec`, `print`, `sleep` | **B1** ok | Idem `purchaseServers`. |
+| `upgradeServers.ts` | `flags`, `cloud.*`, `lib/cloudRamSync` | **B1** | Mesmo fluxo que `purchaseServers.ts`. |
 
 ## APIs relevantes não cobertas pelos “quatro breaks”
 

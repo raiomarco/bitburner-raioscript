@@ -11,7 +11,7 @@ Leia o detalhamento em [docs/bitburner-runtime-constraints.md](docs/bitburner-ru
 1. **Sem bundling** — transpilação 1:1 `src/` → `dist/` via `tsc`.
 2. **Sem imports de `node_modules`** no código que vai ao jogo — só `lib/...`, `scripts/...`, `@ns`, `react`/`react-dom` como globais do jogo.
 3. **Imports absolutos a partir da raiz de `src/`, sem extensão** — ex.: `import { x } from "lib/listServers"`. Não use `./` nem `../`.
-4. **Target ES2022** alinhado ao V8 do jogo.
+4. **`tsconfig`: `target` ES2024**, **`module` ES2022** — motor Bitburner 3.0.x via Electron 41 (~Chromium 146 / V8 14.6); ver `docs/bitburner-runtime-constraints.md`.
 5. **Sem `process`, `Buffer`, `__dirname`, `require`** — `tsconfig` com `types: []`.
 6. **Sem `localStorage` / `sessionStorage` / `fetch` externo** — use `ns`.
 
@@ -21,3 +21,11 @@ Leia o detalhamento em [docs/bitburner-runtime-constraints.md](docs/bitburner-ru
 - Inválido: `from "./foo"`, `from "chalk"`, `from "node:fs"`.
 
 **3.0.0:** crackers/nuke retornam boolean; várias APIs lançam em hosts não-hackeáveis; compras em `ns.cloud.*`; enums sem fuzzy match — ver doc e `docs/legacy-migration.md`.
+
+**Loops, yield e React no tail (`controlCenter`)**
+
+- Todo loop infinito no Netscript precisa de **`await ns.sleep` / `await ns.asleep` frequente**; não deixar o `main` preso num único sleep de **horas** — o motor costuma precisar de yield para **matar o script** sem o cliente acusar *infinite loop* / UI travada.
+- **React em `ns.printRaw` / tail:** trabalho assíncrono que termina em **`setState`** → preferir **`useEffect`**, não **`useLayoutEffect`** (efeito de layout + atualização assíncrona aperta o scheduler do jogo).
+- Loops async em `useEffect` devem respeitar **cancelamento entre awaits** (`runDaemonOrchestrator`, `pull`, etc.).
+- Evitar **várias coletas/re-renders sobrepostos** no mesmo tick (mutex ou ignorar reentrância) em painéis que chamam muitas APIs `ns`.
+- Antes de mudar o ciclo de vida do painel ou sleeps do `main`, rodar **`bun run validate`**.

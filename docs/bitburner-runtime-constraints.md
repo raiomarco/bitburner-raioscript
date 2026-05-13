@@ -27,11 +27,21 @@ O runtime do jogo não resolve `node_modules`. Imports em `src/` devem ser apena
 **Válido:** `from "lib/listServers"`.  
 **Inválido:** `from "./lib/listServers"`, `from "../lib/x"`, `from "lib/x.ts"`.
 
-O projeto roda `bun run check:imports` no `validate` para pegar `./` e `../`. O Biome inclui `noNodejsModules` em `src/` e `tests/`.
+O **`bun run lint`** (Biome) aplica **`style/noRestrictedImports`** (lista branca: só `lib/`, `scripts/`, `@ns`, `@react`, `react`, `react-dom`) e **`correctness/noNodejsModules`** em `src/` e `tests/`.
 
-### 4. Alvo ES2022
+### 4. Alvo de compilação (TypeScript ↔ motor real)
 
-Configurado no `tsconfig.json` para espelhar o engine do jogo.
+Os scripts compilados pelo `tsc` rodam no **mesmo Chromium/V8 embutidos no cliente Bitburner** (Electron), não num Node isolado para o código sincronizado via RFA.
+
+**Fonte de verdade:** no [`bitburner-src`](https://github.com/bitburner-official/bitburner-src) branch **`stable`** (pacote **3.0.x**, arquivo [`stable/package.json`](https://github.com/bitburner-official/bitburner-src/blob/stable/package.json)), `devDependency` típico **`electron` `^41.4.0`**. O ciclo **Electron 41** traz **Chromium 146.x** e **V8 ~14.6** conforme stack listada na release [**v41.0.0**](https://github.com/electron/electron/releases/tag/v41.0.0).
+
+Isso garante APIs modernas bem além do patamar **ES2022** que antes era usado por cautela excessiva — por exemplo os métodos de array **imutáveis** do ES2023 (`Array.prototype.toSorted`, `toReversed`, etc.) já existiam no próprio cliente.
+
+Neste repo, o **`compilerOptions.target`** do TypeScript está em **ES2024** (motor real suporta com folga); o **`module`** continua **ES2022** porque nem toda revisão do `tsc` expõe um valor **`module`** correspondente ao ano do `target` — o formato de emit continua sendo ESM com `import`/`export` adequado ao jogo.
+
+O objetivo é tipagem e emissão alinhadas a um EcmaScript recente sem supor um V8 antigo, mantendo sintaxe estável nos módulos.
+
+**Se** no futuro você precisar suportar um build de jogo claramente mais antigo (fork, snapshot legado), aí sim vale baixar o `target` ou evitar builtins de ES2023+ até confirmar versão empacotada.
 
 ### 5. Sem globais de Node
 
@@ -40,6 +50,23 @@ Não use `process`, `Buffer`, `__dirname`, `require`, etc. O `tsconfig` usa `"ty
 ### 6. Sem `localStorage`, `sessionStorage`, `fetch` para URLs externas
 
 Prefira APIs expostas em `ns` e o modelo de rede do jogo.
+
+### 7. Loops infinitos, encerramento de scripts e React no tail
+
+O cliente Bitburner monitora scripts que **não devolvem controle ao motor** por muito tempo. O alerta *“unresponsive … Did you forget a ns.sleep”* costuma aparecer quando há **loop síncrono** ou quando o `main` fica **horas** num único `await` sem oportunidade de encerramento limpo.
+
+**Netscript (qualquer script):**
+
+- Em `while (true)` / `for (;;)`, **cada iteração** deve fazer `await ns.sleep(ms)` ou `await ns.asleep(ms)` com `ms` razoável.
+- Evite um único `await` de **muito longa duração** no `main` só para “segurar” o processo vivo — prefira um **heartbeat** (ex. dezenas de segundos) se o script só existe para manter UI ou timers.
+
+**Painel `controlCenter` (React em `ns.printRaw` / tail):**
+
+- Não usar **`useLayoutEffect`** para disparar trabalho assíncrono que chama **`setState`** após `await` (preferir **`useEffect`**), para não empilhar layout síncrono + atualizações assíncronas no scheduler do jogo.
+- Loops async iniciados em `useEffect` devem verificar **cancelamento entre awaits** (orquestrador, `pull`, etc.) para não acumular trabalho quando o script está a morrer.
+- Coleta pesada de dados (`collect` + muitas APIs `ns`) não deve **reentrar em paralelo** sem proteção (mutex ou “skip se ocupado”).
+
+Detalhe de implementação atual: `src/scripts/controlCenter.ts` + `src/lib/controlCenter/controlCenterApp.ts`.
 
 ## Break 3.0.0 (resumo)
 
@@ -78,4 +105,4 @@ depois conecte com DevTools/Chrome em `localhost:9222` (o caminho exato depende 
 
 ## Biome vs imports restritos
 
-O Biome 2.x não expõe `noRestrictedImports` estável como no ESLint; **`check:imports`** complementa com validação de prefixos permitidos e bloqueio de relativos.
+O Biome aplica **`noRestrictedImports`** com padrões estilo gitignore (negações `!lib/**`, `!@ns`, etc.) em `src/` e `tests/`, e **`noNodejsModules`** no mesmo escopo. Em **`scripts/**` ambas as regras ficam desligadas no override do `biome.json`.

@@ -1,0 +1,8 @@
+---
+description: Ao validar comportamento de APIs Bitburner 3.x (custos Infinity, cloud, compras), consultar o código em bitburner-official/bitburner-src e o doc interno docs/bitburner-upstream-sources.md — não ficar só no markdown público quando houver divergência.
+alwaysApply: false
+---
+
+# Bitburner — fonte upstream
+
+Ver `docs/bitburner-upstream-sources.md`: repositório **bitburner-official/bitburner-src**, prioridade **`src/`** sobre `markdown/` em divergências. Preferir **MCP GitHub** (`search_code`, `get_file_contents` em `bitburner-official/bitburner-src`, `ref` `stable`/`dev`) conforme **`AGENTS.md` → Ferramentas para agentes (MCP)**; raw GitHub só se o MCP não estiver disponível.
