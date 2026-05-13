@@ -2,6 +2,7 @@
 import type { NS } from "@ns";
 
 import { listServers } from "lib/listServers";
+import { runDeploy } from "lib/runDeploy";
 
 export async function main(ns: NS): Promise<void> {
   const args = ns.flags([["help", false]]) as { help: boolean };
@@ -17,10 +18,10 @@ export async function main(ns: NS): Promise<void> {
     if (ns.getServerMaxRam(server) > 0) {
       ns.scriptKill("basicHack.js", server);
       ns.scriptKill("share.js", server);
-      ns.exec("deploy.js", "home", 1, server, "share.js");
+      runDeploy(ns, { host: server, script: "share.js" });
     }
   }
   ns.scriptKill("basicHack.js", "home");
   ns.scriptKill("share.js", "home");
-  ns.exec("deploy.js", "home", 1, "--eco", "home", "share.js");
+  runDeploy(ns, { host: "home", script: "share.js", eco: true });
 }

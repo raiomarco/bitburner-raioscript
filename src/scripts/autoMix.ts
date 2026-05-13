@@ -2,6 +2,7 @@
 import type { NS } from "@ns";
 
 import { listServers } from "lib/listServers";
+import { runDeploy } from "lib/runDeploy";
 
 export async function main(ns: NS): Promise<void> {
   const args = ns.flags([["help", false]]) as { help: boolean };
@@ -29,12 +30,23 @@ export async function main(ns: NS): Promise<void> {
     if (ns.getServerMaxRam(server) > 0) {
       ns.scriptKill("basicHack.js", server);
       ns.scriptKill("share.js", server);
-      ns.exec("deploy.js", "home", 1, "--percent", "50", server, "basicHack.js", recommend);
-      ns.exec("deploy.js", "home", 1, "--percent", "50", server, "share.js");
+      runDeploy(ns, {
+        host: server,
+        script: "basicHack.js",
+        scriptArgs: [recommend],
+        percent: 50,
+      });
+      runDeploy(ns, { host: server, script: "share.js", percent: 50 });
     }
   }
   ns.scriptKill("basicHack.js", "home");
   ns.scriptKill("share.js", "home");
-  ns.exec("deploy.js", "home", 1, "--percent", "50", "--eco", "home", "basicHack.js", recommend);
-  ns.exec("deploy.js", "home", 1, "--percent", "50", "--eco", "home", "share.js");
+  runDeploy(ns, {
+    host: "home",
+    script: "basicHack.js",
+    scriptArgs: [recommend],
+    percent: 50,
+    eco: true,
+  });
+  runDeploy(ns, { host: "home", script: "share.js", percent: 50, eco: true });
 }

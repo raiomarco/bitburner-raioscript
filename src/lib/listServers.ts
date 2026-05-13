@@ -11,21 +11,26 @@ function shouldIncludeListedHost(hostname: string): boolean {
   return true;
 }
 
-function scan(ns: NS, parent: string, server: string, list: string[]): void {
+function scan(ns: NS, server: string, parent: string, list: string[], visited: Set<string>): void {
   const children = ns.scan(server);
   for (const child of children) {
     if (parent === child) {
       continue;
     }
+    if (visited.has(child)) {
+      continue;
+    }
+    visited.add(child);
     if (shouldIncludeListedHost(child)) {
       list.push(child);
     }
-    scan(ns, server, child, list);
+    scan(ns, child, server, list, visited);
   }
 }
 
 export function listServers(ns: NS): string[] {
   const list: string[] = [];
-  scan(ns, "", "home", list);
+  const visited = new Set<string>(["home"]);
+  scan(ns, "home", "", list, visited);
   return list;
 }
