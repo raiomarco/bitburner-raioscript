@@ -16,7 +16,28 @@
     "rules": {
       "recommended": true,
       "style": {
-        "noDefaultExport": "error"
+        "noDefaultExport": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "**",
+                  "!@ns",
+                  "!@react",
+                  "!lib/**",
+                  "!scripts/**",
+                  "!react",
+                  "!react-dom",
+                  "!react/**",
+                  "!react-dom/**"
+                ],
+                "message": "Só imports `lib/...`, `scripts/...`, `@ns`, `@react`, `react` ou `react-dom` (sem `./` nem `../` nem pacotes npm)."
+              }
+            ]
+          }
+        }
       },
       "correctness": {
         "noNodejsModules": "error"
@@ -29,7 +50,15 @@
       "linter": {
         "rules": {
           "correctness": { "noNodejsModules": "off" },
-          "style": { "noDefaultExport": "off" }
+          "style": { "noDefaultExport": "off", "noRestrictedImports": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "style": { "noRestrictedImports": "off" }
         }
       }
     }

@@ -1,4 +1,5 @@
-import { rm, stat } from "node:fs/promises";
+import { mkdir, rm, stat } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 const root = `${import.meta.dir}/..`;
 const scriptsDir = `${root}/dist/scripts`;
@@ -17,14 +18,16 @@ async function flatten(): Promise<void> {
   if (!(await scriptsDirExists())) {
     return;
   }
-  for await (const name of new Bun.Glob("*.js").scan({ cwd: scriptsDir, onlyFiles: true })) {
-    const from = `${scriptsDir}/${name}`;
-    const to = `${root}/dist/${name}`;
+  for await (const rel of new Bun.Glob("**/*.js").scan({ cwd: scriptsDir, onlyFiles: true })) {
+    const from = join(scriptsDir, rel);
+    const to = join(root, "dist", rel);
+    await mkdir(dirname(to), { recursive: true });
     await Bun.write(to, await Bun.file(from).bytes());
   }
-  for await (const name of new Bun.Glob("*.js.map").scan({ cwd: scriptsDir, onlyFiles: true })) {
-    const from = `${scriptsDir}/${name}`;
-    const to = `${root}/dist/${name}`;
+  for await (const rel of new Bun.Glob("**/*.js.map").scan({ cwd: scriptsDir, onlyFiles: true })) {
+    const from = join(scriptsDir, rel);
+    const to = join(root, "dist", rel);
+    await mkdir(dirname(to), { recursive: true });
     await Bun.write(to, await Bun.file(from).bytes());
   }
   await rm(scriptsDir, { recursive: true, force: true });

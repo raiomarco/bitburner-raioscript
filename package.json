@@ -15,11 +15,10 @@
     "fix": "biome check --write .",
     "test": "bun test --pass-with-no-tests",
     "test:watch": "bun test --watch --pass-with-no-tests",
-    "check:imports": "bun run scripts/check-imports.ts",
     "setup:types": "bun run scripts/setup-types.ts",
     "setup:types:force": "bun run scripts/setup-types.ts --force",
     "postinstall": "bun run setup:types",
-    "validate": "bun run typecheck && bun run lint && bun run check:imports && bun run test"
+    "validate": "bun run typecheck && bun run lint && bun run test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.8",
